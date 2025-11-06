@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Narvar Track URL Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .required {
+            color: #e74c3c;
+        }
+        
+        .warning {
+            color: #f39c12;
+        }
+        
+        .recommended {
+            color: #3498db;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn {
+            background-color: #3498db;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-secondary {
+            background-color: #95a5a6;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        
+        .output {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #ecf0f1;
+            border-radius: 4px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .output h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        
+        .url-output {
+            background-color: white;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #bdc3c7;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+        
+        .help-text {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        .legend {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .legend h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        
+        .legend-item {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Narvar Track URL Generator</h1>
+        
+        <div class="legend">
+            <h3>Field Requirements:</h3>
+            <div class="legend-item"><span class="required">✅ Required</span> - Hard requirement, page will not load without this value</div>
+            <div class="legend-item"><span class="warning">🚨 Important</span> - Required for common use-cases, may result in loss of functionality</div>
+            <div class="legend-item"><span class="recommended">💡 Recommended</span> - Strongly recommended, greatly enhances user experience</div>
+        </div>
+        
+        <form id="trackingForm">
+            <!-- Required Fields -->
+            <div class="form-group">
+                <label for="retailerName"><span class="required">✅</span> Retailer Name:</label>
+                <input type="text" id="retailerName" name="retailerName" required>
+                <div class="help-text">Your retailer name as configured in Narvar (e.g., "peninsulatrading")</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="carrier"><span class="required">✅</span> Carrier:</label>
+                <select id="carrier" name="carrier" required>
+                    <option value="">Select Carrier</option>
+                    <option value="ups">UPS</option>
+                    <option value="fedex">FedEx</option>
+                    <option value="usps">USPS</option>
+                    <option value="dhl">DHL</option>
+                    <option value="ontrac">OnTrac</option>
+                    <option value="lasership">LaserShip</option>
+                    <option value="other">Other</option>
+                </select>
+                <div class="help-text">Carrier name per Narvar's specified standards</div>
+            </div>
+            
+            <div class="form-group" id="customCarrierGroup" style="display: none;">
+                <label for="customCarrier"><span class="required">✅</span> Custom Carrier Name:</label>
+                <input type="text" id="customCarrier" name="customCarrier" placeholder="Enter carrier name">
+                <div class="help-text">Enter the carrier name exactly as configured in Narvar</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="trackingNumbers"><span class="required">✅</span> Tracking Number(s):</label>
+                <input type="text" id="trackingNumbers" name="trackingNumbers" required>
+                <div class="help-text">Carrier tracking number (e.g., "1Z1242342398")</div>
+            </div>
+            
+            <!-- Important Fields -->
+            <div class="form-group">
+                <label for="orderNumber"><span class="warning">🚨</span> Order Number:</label>
+                <input type="text" id="orderNumber" name="orderNumber">
+                <div class="help-text">Customer order number - critical for analytics and required for BOPIS</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="locale"><span class="warning">🚨</span> Locale:</label>
+                <input type="text" id="locale" name="locale" placeholder="en_US">
+                <div class="help-text">ISO locale code (e.g., "fr_CA") - required for non-US regions</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="dzip"><span class="warning">🚨</span> Destination Zip Code:</label>
+                <input type="text" id="dzip" name="dzip" maxlength="5">
+                <div class="help-text">5-digit destination postal code</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="service"><span class="warning">🚨</span> Service Code:</label>
+                <input type="text" id="service" name="service" maxlength="2">
+                <div class="help-text">2-Letter Narvar Service Code (e.g., "UG", "E1")</div>
+            </div>
+            
+            <!-- Recommended Fields -->
+            <div class="form-group">
+                <label for="ozip"><span class="recommended">💡</span> Origin Zip Code:</label>
+                <input type="text" id="ozip" name="ozip" maxlength="5">
+                <div class="help-text">5-digit origin postal code</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="originCountry"><span class="recommended">💡</span> Origin Country:</label>
+                <input type="text" id="originCountry" name="originCountry" placeholder="US" maxlength="2">
+                <div class="help-text">Origin country code (e.g., "US")</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="destinationCountry"><span class="recommended">💡</span> Destination Country:</label>
+                <input type="text" id="destinationCountry" name="destinationCountry" placeholder="US" maxlength="2">
+                <div class="help-text">Destination country code (e.g., "US")</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="orderDate"><span class="recommended">💡</span> Order Date:</label>
+                <input type="datetime-local" id="orderDate" name="orderDate">
+                <div class="help-text">Customer order date (ISO-8601 format)</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="shipDate"><span class="recommended">💡</span> Ship Date:</label>
+                <input type="datetime-local" id="shipDate" name="shipDate">
+                <div class="help-text">Date of shipment (ISO-8601 format)</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="promiseDate"><span class="recommended">💡</span> Promise Date:</label>
+                <input type="datetime-local" id="promiseDate" name="promiseDate">
+                <div class="help-text">Promised delivery date (ISO-8601 format)</div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <button type="submit" class="btn">Generate URL</button>
+                <button type="button" class="btn btn-secondary" onclick="clearForm()">Clear Form</button>
+            </div>
+        </form>
+        
+        <div id="output" class="output" style="display: none;">
+            <h3>Generated Narvar Track URL:</h3>
+            <div id="generatedUrl" class="url-output"></div>
+            <button type="button" class="btn" onclick="copyToClipboard()">Copy to Clipboard</button>
+            <button type="button" class="btn btn-secondary" onclick="testUrl()">Test URL</button>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('trackingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            generateUrl();
+        });
+
+        function generateUrl() {
+            const form = document.getElementById('trackingForm');
+            const formData = new FormData(form);
+            
+            // Get required fields
+            const retailerName = formData.get('retailerName').trim();
+            let carrier = formData.get('carrier');
+            const trackingNumbers = formData.get('trackingNumbers').trim();
+            
+            // Handle custom carrier
+            if (carrier === 'other') {
+                const customCarrier = formData.get('customCarrier').trim();
+                if (!customCarrier) {
+                    alert('Please enter a custom carrier name when "Other" is selected');
+                    return;
+                }
+                carrier = customCarrier.toLowerCase().replace(/\s+/g, ''); // Convert to lowercase and remove spaces
+            }
+            
+            // Validate required fields
+            if (!retailerName || !carrier || !trackingNumbers) {
+                alert('Please fill in all required fields (✅)');
+                return;
+            }
+            
+            // Build base URL
+            let url = `https://${retailerName}.narvar.com/${retailerName}/tracking/${carrier}?tracking_numbers=${encodeURIComponent(trackingNumbers)}`;
+            
+            // Add optional parameters
+            const params = [];
+            
+            // Important fields
+            if (formData.get('orderNumber')) params.push(`order_number=${encodeURIComponent(formData.get('orderNumber'))}`);
+            if (formData.get('locale')) params.push(`locale=${encodeURIComponent(formData.get('locale'))}`);
+            if (formData.get('dzip')) params.push(`dzip=${encodeURIComponent(formData.get('dzip'))}`);
+            if (formData.get('service')) params.push(`service=${encodeURIComponent(formData.get('service'))}`);
+            
+            // Recommended fields
+            if (formData.get('ozip')) params.push(`ozip=${encodeURIComponent(formData.get('ozip'))}`);
+            if (formData.get('originCountry')) params.push(`origin_country=${encodeURIComponent(formData.get('originCountry'))}`);
+            if (formData.get('destinationCountry')) params.push(`destination_country=${encodeURIComponent(formData.get('destinationCountry'))}`);
+            
+            // Handle date fields (convert to ISO-8601)
+            if (formData.get('orderDate')) {
+                const orderDate = new Date(formData.get('orderDate')).toISOString();
+                params.push(`order_date=${encodeURIComponent(orderDate)}`);
+            }
+            if (formData.get('shipDate')) {
+                const shipDate = new Date(formData.get('shipDate')).toISOString();
+                params.push(`ship_date=${encodeURIComponent(shipDate)}`);
+            }
+            if (formData.get('promiseDate')) {
+                const promiseDate = new Date(formData.get('promiseDate')).toISOString();
+                params.push(`promise_date=${encodeURIComponent(promiseDate)}`);
+            }
+            
+            // Append additional parameters
+            if (params.length > 0) {
+                url += '&' + params.join('&');
+            }
+            
+            // Display the generated URL
+            document.getElementById('generatedUrl').textContent = url;
+            document.getElementById('output').style.display = 'block';
+            
+            // Scroll to output
+            document.getElementById('output').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function clearForm() {
+            document.getElementById('trackingForm').reset();
+            document.getElementById('output').style.display = 'none';
+        }
+
+        function copyToClipboard() {
+            const url = document.getElementById('generatedUrl').textContent;
+            navigator.clipboard.writeText(url).then(function() {
+                alert('URL copied to clipboard!');
+            }, function() {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = url;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('URL copied to clipboard!');
+            });
+        }
+
+        function testUrl() {
+            const url = document.getElementById('generatedUrl').textContent;
+            window.open(url, '_blank');
+        }
+
+        // Auto-format zip codes
+        document.getElementById('dzip').addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5);
+        });
+
+        document.getElementById('ozip').addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5);
+        });
+
+        // Auto-format country codes
+        document.getElementById('originCountry').addEventListener('input', function(e) {
+            e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2);
+        });
+
+        document.getElementById('destinationCountry').addEventListener('input', function(e) {
+            e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2);
+        });
+
+        // Auto-format service code
+        document.getElementById('service').addEventListener('input', function(e) {
+            e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 2);
+        });
+
+        // Handle carrier selection to show/hide custom carrier field
+        document.getElementById('carrier').addEventListener('change', function(e) {
+            const customCarrierGroup = document.getElementById('customCarrierGroup');
+            const customCarrierInput = document.getElementById('customCarrier');
+            
+            if (e.target.value === 'other') {
+                customCarrierGroup.style.display = 'block';
+                customCarrierInput.required = true;
+            } else {
+                customCarrierGroup.style.display = 'none';
+                customCarrierInput.required = false;
+                customCarrierInput.value = '';
+            }
+        });
+    </script>
+</body>
+</html>
